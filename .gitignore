@@ -1,0 +1,22 @@
+# 依赖与工具
+node_modules/
+cloudflared.exe
+
+# 真实玩家数据（含登录 token，绝不上传）
+db.json
+db.json.tmp
+
+# 用户上传的头像（保留目录占位）
+public/avatars/*
+!public/avatars/.gitkeep
+
+# 本地运行/备份/部署产物
+.workbuddy/
+.wbapp*.genie
+.ui-backup*/
+*.log
+*.pid
+
+# 系统文件
+.DS_Store
+Thumbs.db

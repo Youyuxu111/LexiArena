@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>六级有约 · 线上竞技场</title>
+<meta name="description" content="六级有约 · 四级/六级双赛道单词竞技场，背词、复习、好友 PK 与英雄陪练。">
+<meta name="theme-color" content="#0f172a">
+<meta property="og:title" content="六级有约 · 线上竞技场">
+<meta property="og:description" content="四级 / 六级双赛道 · 背词、复习、英雄陪练、好友 PK，一起上分。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Ctext x='32' y='45' font-size='40' text-anchor='middle' fill='%23fbbf24' font-family='sans-serif'%3E%E5%85%AD%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="image" href="images/birthday-crew.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="siteBg"><div class="bg-layer bg-a"></div><div class="bg-layer bg-b"></div><div class="bg-veil"></div></div>
+<div id="app"></div>
+<nav class="arc-nav" id="arcNav" aria-label="主导航"></nav>
+<aside class="global-companion" id="globalCompanion" aria-label="AI 学习助手" role="button" tabindex="0">
+  <div class="gc-bubble" id="gcBubble">点我提问 · 单词 / 真题 / 作文随便问</div>
+  <div class="gc-stage" id="global3d"></div>
+  <div class="gc-footer"><span><i></i> AI STUDY BUDDY</span><button id="gcTalk" title="打开 AI 助手" aria-label="打开 AI 助手"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+</aside>
+<section class="ai-chat" id="aiChat" aria-label="AI 学习助手聊天窗口" hidden>
+  <header class="ai-head">
+    <div class="ai-title"><span class="ai-dot"></span><div><b>AI 学习助手</b><small>知识库已连接 · 词库 / 真题 / 模板</small></div></div>
+    <button class="ai-close" id="aiClose" aria-label="关闭聊天" title="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+  <div class="ai-msgs" id="aiMsgs"></div>
+  <div class="ai-quick" id="aiQuick">
+    <button data-q="flexible 什么意思">查单词</button>
+    <button data-q="我的学习进度">我的进度</button>
+    <button data-q="推荐作文模板">作文模板</button>
+    <button data-q="有哪些阅读真题">阅读真题</button>
+  </div>
+  <form class="ai-input" id="aiForm">
+    <input id="aiInput" placeholder="问单词、阅读、作文或学习进度…" autocomplete="off" maxlength="120">
+    <button type="submit" aria-label="发送"><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </form>
+</section>
+<div class="intro-overlay" id="introOverlay" aria-label="开场动画">
+  <video id="introVideo" src="/intro.mp4" poster="/intro-poster.jpg" muted playsinline autoplay preload="auto"></video>
+  <button class="intro-sound" id="introSound" type="button" aria-label="开启音效"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 8a5 5 0 010 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> 开启音效</button>
+  <button class="intro-skip" id="introSkip" type="button">跳过动画 ›</button>
+</div>
+<script src="assets.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="companion3d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "lexi-arena",
+  "version": "1.0.0",
+  "description": "LexiArena - 游戏化四六级词汇学习竞技平台",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["cet4", "cet6", "vocabulary", "learning", "game"],
+  "license": "MIT",
+  "dependencies": {}
+}
