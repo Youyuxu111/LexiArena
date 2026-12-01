@@ -2322,7 +2322,7 @@ async function renderRank(){
   await loadRank(S.rankScope);
 }
 
-/* ---------- AI 学习助手：本地知识库实时检索 ---------- */
+/* ---------- 学习助手：本地知识库实时检索 ---------- */
 /* 数据源：词库 ALL_WORDS / 阅读真题 DATA.readings / 作文模板 DATA.templates / 听力 DATA.listening / 当前学习状态 */
 const AI_STATE = {open:false, busy:false};
 
@@ -2481,7 +2481,7 @@ function aiPush(role,html){
   const row=document.createElement('div');
   row.className='ai-msg '+(role==='me'?'me':'bot');
   if(role==='me'){ row.textContent=html; }
-  else{ row.innerHTML=`<div class="ai-avatar">AI</div><div class="ai-bubble"></div>`; $('.ai-bubble',row).innerHTML=html; }
+  else{ row.innerHTML=`<div class="ai-avatar"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5V5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div class="ai-bubble"></div>`; $('.ai-bubble',row).innerHTML=html; }
   box.appendChild(row); box.scrollTop=box.scrollHeight;
 }
 
@@ -2598,7 +2598,7 @@ function initIntro(){
   const p=v.play(); if(p&&p.catch) p.catch(()=>{});
 }
 
-/* ---------- AI 助手可拖动：图标与聊天窗都支持，位置本地保存 ---------- */
+/* ---------- 学习助手可拖动：图标与聊天窗都支持，位置本地保存 ---------- */
 function makeDraggable(el, storageKey, handle){
   if(!el) return;
   let saved=null;

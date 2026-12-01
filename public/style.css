@@ -981,7 +981,7 @@ body.view-words .panel,.view-words .companion .panel{
 .side-foot{color:rgba(255,255,255,.55) !important;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .sec-sub{color:rgba(255,255,255,.88) !important;text-shadow:0 2px 10px rgba(0,0,0,.9)}
 
-/* ============ AI 学习助手：磨砂玻璃聊天窗 ============ */
+/* ============ 学习助手：磨砂玻璃聊天窗 ============ */
 .global-companion{pointer-events:auto !important;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .global-companion:hover{transform:translateY(-3px);box-shadow:0 26px 60px rgba(6,14,24,.40),inset 0 1px 0 rgba(255,255,255,.28)}
 .global-companion:focus{outline:2px solid rgba(255,255,255,.7);outline-offset:3px}
@@ -1189,7 +1189,7 @@ body::before{background:
 .cal-num{position:relative;z-index:2;color:#fff;font-size:.78rem;font-weight:800;
   text-shadow:0 1px 3px rgba(0,0,0,.8)}
 
-/* --- AI 伙伴与聊天窗移到左侧，避开右侧弧线 --- */
+/* --- 助手与聊天窗移到左侧，避开右侧弧线 --- */
 .global-companion{left:18px;right:auto;bottom:16px}
 .ai-chat{left:18px;right:auto;bottom:250px}
 
@@ -1213,7 +1213,7 @@ body::before{background:
 }
 
 /* ============================================================
-   17:50 改造：左侧弧线导航 + 右下 AI 助手 + 全局文字衬底描边
+   17:50 改造：左侧弧线导航 + 右下 学习助手 + 全局文字衬底描边
    ============================================================ */
 /* --- 弧线导航从右侧回到左侧：内容区给左侧让位 --- */
 .sidebar{width:0;padding:0;overflow:visible}
@@ -1233,7 +1233,7 @@ body::before{background:
   .sidebar .brand{position:static}
 }
 
-/* --- AI 助手：从左侧移到右下角，避开左侧弧形导航 --- */
+/* --- 学习助手：从左侧移到右下角，避开左侧弧形导航 --- */
 .global-companion{right:18px;left:auto;bottom:16px}
 .ai-chat{right:18px;left:auto;bottom:250px}
 @media(max-width:900px){
@@ -1336,7 +1336,7 @@ body *{ -webkit-font-smoothing:antialiased }
 .bg-layer[style*="background-image"]{opacity:0}
 .bg-layer[style*="background-image"].show{opacity:1 !important}
 
-/* --- AI 助手再收窄：贴右下角，少占内容区 --- */
+/* --- 学习助手再收窄：贴右下角，少占内容区 --- */
 .global-companion{width:128px;height:164px;right:8px;bottom:8px;border-radius:22px}
 .global-companion .gc-stage{inset:14px 0 28px}
 .gc-bubble{font-size:.54rem;padding:5px 6px}
@@ -1356,9 +1356,9 @@ body *{ -webkit-font-smoothing:antialiased }
 #v-listening .panel>ul li{color:#eaf6f4 !important}
 
 /* ============================================================
-   16:45 最终修正：AI 助手贴屏幕右下边缘 + 全局文字描边/衬底/放大
+   16:45 最终修正：学习助手贴屏幕右下边缘 + 全局文字描边/衬底/放大
    ============================================================ */
-/* --- AI 助手贴右下边缘，整体放大 1.5 倍，右侧留专用通道 --- */
+/* --- 学习助手贴右下边缘，整体放大 1.5 倍，右侧留专用通道 --- */
 @media(min-width:901px){
   .main{padding-right:126px !important}
 }
@@ -1555,7 +1555,7 @@ body .listening-actions .btn{font-size:1rem !important}
 @media(max-width:900px){.intro-skip{right:14px;bottom:14px;font-size:.9rem;padding:8px 16px}}
 
 /* ============================================================
-   AI 助手再放大 + 在线词典结果样式
+   学习助手再放大 + 在线词典结果样式
    ============================================================ */
 @media(min-width:901px){body .main{padding-right:158px !important}}
 body .global-companion{
@@ -1602,7 +1602,7 @@ body .ai-dict .dict-phrases{
 }
 body .ai-dict .dict-phrases b{display:block;margin-bottom:3px;font-size:.92rem !important}
 
-/* --- AI 助手可拖动：图标与聊天窗 --- */
+/* --- 学习助手可拖动：图标与聊天窗 --- */
 body .global-companion{touch-action:none;cursor:grab !important}
 body .global-companion.dragging{
   cursor:grabbing !important;opacity:.92 !important;transition:none !important;
