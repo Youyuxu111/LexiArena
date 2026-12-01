@@ -134,7 +134,7 @@ function staticFile(req, res, pathname) {
   });
 }
 
-/* ---------- AI 助手在线词典：服务端代理，支持英文/中文互查，带缓存 ---------- */
+/* ---------- 在线词典：服务端代理，支持英文/中文互查，带缓存 ---------- */
 const dictCache = new Map();
 async function lookupDict(raw){
   const q = String(raw||'').trim();
