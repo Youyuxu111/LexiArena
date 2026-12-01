@@ -370,7 +370,7 @@ const routes = {
         // 每位玩家独立的题目进度：谁答完谁立刻进下一题，互不等待
         progress:{}, finished:{},
         blind:{target:null,until:0,round:-1},
-        answers:{}, scores:{}, spectator:[]
+        answers:{}, scores:{}, spectator:[], skillUsed:{}
       };
       db.rooms[id]=room; save();
       ok(res,{room:pubRoom(room)});
@@ -459,6 +459,9 @@ const routes = {
       if (!room || room.state!=='playing') return err(res,'对局未进行中');
       if (u.name!==room.host && u.name!==room.guest) return err(res,'你不在对局中');
       const type = String(b.type||'');
+      /* 一局只能用一次技能：整局共享标记，与回合无关 */
+      room.skillUsed = room.skillUsed || {};
+      if (room.skillUsed[u.name]) return err(res,'本局技能已经用过了，下一局再战');
       const myHero = u.name===room.host ? room.hostHero : room.guestHero;
       const bond = u.bonds[myHero]||0;
       const foe = u.name===room.host ? room.guest : room.host;
@@ -472,11 +475,13 @@ const routes = {
         if (bond < 1) return err(res,'先背 1 个单词提升羁绊才能用技能哦');
         const dur = 3500 + tier*1600;           // Lv1≈5.1s … Lv5≈11.5s
         room.blind = { target:foe, until:Date.now()+dur, round:foeQi, from:u.name };
+        room.skillUsed[u.name] = type;
       } else if (type==='guard') {
         // 守护：本回合答错按等级回血，答对额外加分（计分在 answer 里按 tier 处理）
         if (bond < 1) return err(res,'先背 1 个单词提升羁绊才能用技能哦');
         room.guard = room.guard||{};
         room.guard[u.name] = myQi;
+        room.skillUsed[u.name] = type;
       } else if (type==='insight') {
         // 洞察：排除错误选项。Lv4 及以上一次排除 2 个，答对加分随等级提升
         if (bond < 1) return err(res,'先背 1 个单词提升羁绊才能用技能哦');
@@ -492,6 +497,7 @@ const routes = {
         }
         room.insight = room.insight||{};
         room.insight[u.name] = myQi;
+        room.skillUsed[u.name] = type;
         save();
         return ok(res,{room:pubRoom(room, u.name), exclude, exclude2, tier, myName:u.name});
       }
@@ -629,6 +635,8 @@ function pubRoom(room, forName) {
     base.myQi = qi;
     base.guardOn = !!(room.guard && room.guard[forName]===qi);
     base.insightOn = !!(room.insight && room.insight[forName]===qi);
+    /* 一局一次技能：把自己整局是否已用过下发前端，用于禁用按钮 */
+    base.skillUsed = !!((room.skillUsed||{})[forName]);
     base.answered = !!(room.answers && room.answers[forName+'#'+qi]!==undefined);
     if (room.state==='playing') {
       const q = room.questions[qi];

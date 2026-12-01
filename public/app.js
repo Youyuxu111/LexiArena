@@ -1986,7 +1986,7 @@ function renderBattle(){
   const skillOn=r.guardOn||r.insightOn;
   const exclude=(S.excludeRound===qi)?S.exclude:-1;
   const exclude2=(S.excludeRound===qi)?(S.exclude2===undefined?-1:S.exclude2):-1;
-  const skillUsed=skillOn||(S.blindRound===qi);
+  const skillUsed=!!r.skillUsed;  /* 一局一次：服务端按整局下发 */
   $('#v-arena').innerHTML=`<div class="view on"><div class="panel" style="--hc:${h.color}">
     <div class="pk-hero">
       <div class="pk-side a"><img src="${IMGS[r.hostHero]}"><b>${esc(r.host)}</b><div class="score">${r.scores[r.host]||0}</div></div>
@@ -1996,7 +1996,7 @@ function renderBattle(){
     <div class="round-dots">${Array.from({length:r.total},(_,i)=>`<i class="${i<qi?'done':i===qi?'now':''}"></i>`).join('')}</div>
     <div class="skillbar">
       <button class="skillbtn" id="skillBtn" style="--hc:${h.color}" ${(bond<1||answered||skillUsed)?'disabled':''}>
-        ◆ ${sk.name} <small>${skillUsed?'<svg viewBox="0 0 24 24" class="ic-inline"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> 本回合已发动':bond>=1?'羁绊 '+bond+' · 点击发动':'先背词提升羁绊'}${answered?' · 本题已作答':''}</small></button>
+        ◆ ${sk.name} <small>${skillUsed?'<svg viewBox="0 0 24 24" class="ic-inline"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> 本局已发动':bond>=1?'羁绊 '+bond+' · 点击发动':'先背词提升羁绊'}${answered?' · 本题已作答':''}</small></button>
       <div class="skillbtn" style="--hc:var(--gold);cursor:default">当前英雄 ${h.name}<small>羁绊 ${bond} · ${sk.name}</small></div>
     </div>
     ${exclude>=0?`<div class="notice" style="--hc:var(--cyan);display:block"><svg viewBox="0 0 24 24" class="sk-ic"><path d="M13 2L4 14h7l-2 8 9-12h-7l2-8z" fill="currentColor"/></svg> 疾风洞察：已帮你排除 ${exclude2>=0?'两个':'一个'}错误选项</div>`:''}
