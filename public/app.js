@@ -364,15 +364,6 @@ function allModesPassed(gid){
   if(!g) return false;
   return g.every(w=>modePassed(gid,w.id,'quiz')&&modePassed(gid,w.id,'spell'));
 }
-/* 已通关关卡重新复习：清空本关做题记录，保留通关状态/解锁与长期记忆，支持反复练习 */
-function resetReviewForRevisit(gid){
-  if(!gid) return;
-  delete S.reviewPass[gid];
-  delete S.reviewQuizPass[gid];
-  delete S.reviewSpellPass[gid];
-  S.reviewIdx=0; S.reviewMode='quiz'; S.reviewFlipped=false; S._rq=null;
-  saveLocal();
-}
 /* 关卡状态机：completed / locked / reviewing / learning */
 function groupInfo(idx,lv){
   const L=lv||S.level;
@@ -562,7 +553,7 @@ function syncArcNav(){
   $$('#arcNav button').forEach(b=>{
     const k=b.dataset.v;
     b.classList.toggle('on',S.view===k);
-    /* 作文模板随时开放，不再加 locked 暗色样式 */
+    if(k==='essay') b.classList.toggle('locked',!dailyDone());
     if(k==='arena'){
       b.classList.toggle('locked',!arenaUnlocked());
       const n=S.invites.length+S.friendReqs.length, badge=b.querySelector('.badge');
@@ -993,7 +984,7 @@ function openHeroDetail(id){
 function renderWordPath(h){
   const groups=wordGroups(S.level);
   const curIdx=currentGroupIdx();
-  const doneCount=groups.filter((_,i)=>{const st=groupInfo(i,S.level).state;return st==='completed'||st==='reviewing';}).length;
+  const doneCount=groups.filter((_,i)=>S.groupDone.has(groupId(S.level,i))).length;
   const totalLearned=S.learned.size;
   $('#v-words').innerHTML=`<div class="word-path-wrap">
     <div class="path-hero-bar panel" style="--hc:${h.color}">
@@ -1023,16 +1014,16 @@ function renderWordPath(h){
           </div>
           <div class="wn-label">
             <b>第 ${i+1} 关</b>
-            <span>${info.state==='completed'||info.state==='reviewing'?'已通关':info.state==='locked'?'锁定':'进行中'}</span>
+            <span>${info.state==='completed'?'已通关':info.state==='reviewing'?'待复习':info.state==='current'?'进行中':'锁定'}</span>
             <span class="wn-prog">${info.learned}/${info.total}${info.state==='reviewing'?` · 选${info.quizDone}/拼${info.spellDone}`:''}</span>
           </div>
         </div>`;
       }).join('')}
     </div>
     <div class="path-tips">
-      <div class="path-tip"><span class="pt-ic" style="color:var(--gold)">${ICN.star}</span><span>已通关：50词背完，随时可点开复习</span></div>
-      <div class="path-tip"><span class="pt-ic" style="color:var(--red)">${ICN.book}</span><span>进行中：正在背词或复习尚未全部通过</span></div>
-      <div class="path-tip"><span class="pt-ic" style="color:var(--cyan)">${ICN.refresh}</span><span>通关规则：选择词意与拼写全部答对才算复习完成</span></div>
+      <div class="path-tip"><span class="pt-ic" style="color:var(--gold)">${ICN.star}</span><span>已通关：50词全部背完+复习完成</span></div>
+      <div class="path-tip"><span class="pt-ic" style="color:var(--red)">${ICN.book}</span><span>进行中：正在背这一关的新词</span></div>
+      <div class="path-tip"><span class="pt-ic" style="color:var(--cyan)">${ICN.refresh}</span><span>待复习：50词背完，需进入复习通关</span></div>
       <div class="path-tip"><span class="pt-ic" style="color:var(--dim)">${ICN.lock}</span><span>锁定：完成前一关后自动解锁</span></div>
     </div>
   </div>`;
@@ -1042,16 +1033,9 @@ function renderWordPath(h){
       const info=groupInfo(idx);
       if(info.state==='locked'){ toast('先完成前面的关卡才能解锁'); return; }
       S.activeGroup=idx;
-      /* 已通关关卡：仍可打开复习面板重新复习，并重置做题记录以便反复练习 */
-      if(info.state==='completed'){
-        resetReviewForRevisit(info.gid||groupId(S.level,idx));
-        S.studyMode='review';
-      }
-      else if(info.state==='reviewing'){
-        /* 已背完词的关卡：同样重置做题记录，保证随时点开都能完整复习 */
-        resetReviewForRevisit(info.gid||groupId(S.level,idx));
-        S.studyMode='review';
-      }
+      /* 已通关关卡：仍可打开复习面板重新复习 */
+      if(info.state==='completed'){ S.studyMode='review'; S.reviewIdx=0; S.reviewFlipped=false; S._rq=null; }
+      else if(info.state==='reviewing'){ S.studyMode='review'; S.reviewIdx=0; S.reviewFlipped=false; }
       else { S.studyMode='flash'; S.flashIdx=0; S.flipped=false; }
       saveLocal(); renderWords();
     };
@@ -1106,13 +1090,8 @@ function renderWords(){
     </div></div>`;
   $('#backToPath').onclick=()=>{ S.studyMode='path'; saveLocal(); renderWords(); };
   $$('[data-mode]').forEach(b=>b.onclick=()=>{
-    const st=groupInfo(gIdx).state;
-    if(b.dataset.mode==='review' && !['reviewing','completed'].includes(st)){
+    if(b.dataset.mode==='review' && !['reviewing','completed'].includes(groupInfo(gIdx).state)){
       toast('先把本关 50 个词全部背完，才解锁复习面板'); return;
-    }
-    /* 已通关关卡每次从其它模式切回复习，都重置做题记录，保证可以反复练习 */
-    if(b.dataset.mode==='review' && st==='completed' && S.studyMode!=='review'){
-      resetReviewForRevisit(groupId(S.level,gIdx));
     }
     S.studyMode=b.dataset.mode; S.flipped=false; saveLocal(); renderWords();
   });
@@ -1273,7 +1252,7 @@ function renderReview(){
   const stats=`<div class="notice" style="display:block;color:var(--sub);font-size:.74rem;margin-bottom:10px">
     当前复习赛道：<b style="color:${S.level==='cet4'?'var(--cyan)':'var(--red)'}">${lvName}</b> · 四级与六级错词分开记录</div>
   <div class="review-stats">
-    <div class="stat-box" style="--hc:var(--red)"><b>${q.length}</b><span>本关词数</span></div>
+    <div class="stat-box" style="--hc:var(--red)"><b>${q.length}</b><span>待复习</span></div>
     <div class="stat-box" style="--hc:var(--gold)"><b>${due}</b><span>今日到期</span></div>
     <div class="stat-box" style="--hc:var(--green)"><b>${mastered}</b><span>已进入长期记忆</span></div>
   </div>
@@ -1285,7 +1264,7 @@ function renderReview(){
     const otherDue=ALL_WORDS.filter(w=>w.level!==S.level&&(S.favs.has(w.id)||(S.mastery[w.id]&&(S.mastery[w.id].box<3||S.mastery[w.id].due<=Date.now())))).length;
     body.innerHTML=`${stats}<div class="empty" style="padding:50px 20px">
       <div class="big-ic"><svg viewBox="0 0 24 24" class="ic-inline"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>${lvName} 当前没有需要复习的词。<br>
-      去「认识自测」（${lvName}）点「没记住」，词会自动进入复习面板。${otherDue?`<br>另一赛道有 ${otherDue} 个待巩固词，切换赛道即可查看。`:''}</div>`;
+      去「认识自测」（${lvName}）点「没记住」，词会自动进入复习面板。${otherDue?`<br>另一赛道有 ${otherDue} 个待复习词，切换赛道即可查看。`:''}</div>`;
     bindReviewModes(); return;
   }
   if(mode==='spell') renderReviewSpell(body,box,q,stats); else renderReviewQuiz(body,box,q,stats);
@@ -1435,23 +1414,17 @@ function renderReviewDone(body,mode,allDone,idx,gid){
   const title=allDone?(isRevisit?'复习已完成':'本关通关')
     :`${label} · 已完成`;
   const desc=allDone
-    ? (isRevisit?'第 '+(idx+1)+' 关两种复习模式都已完成，可以再复习一遍或返回关卡路线图。'
+    ? (isRevisit?'第 '+(idx+1)+' 关两种复习模式都已完成，可以继续下一关了。'
                 :`本关 ${g.length} 词已全部完成「${label}」和另一种模式，下一关已解锁。`)
     : `本关 ${g.length} 词已全部完成「${label}」，继续另一种模式即可通关。`;
-  const actions=allDone
-    ? (isRevisit
-        ? `<button class="btn" id="rdAgain">再复习一遍 ›</button><button class="btn ghost sm" id="rdBack">返回关卡路线图</button>`
-        : `<button class="btn" id="rdNext">进入下一复习阶段 ›</button>`)
-    : `<button class="btn" id="rdNext">开始${mode==='quiz'?'拼写单词':'选择词意'} ›</button>`;
   body.innerHTML=`<div class="review-done-glass">
     <div class="rd-ic">${ICN.star}</div>
     <h3>${title}</h3>
     <p>${desc}</p>
-    <div class="rd-actions">${actions}</div>
+    <div class="rd-actions">${allDone
+      ? `<button class="btn" id="rdNext">进入下一复习阶段 ›</button>`
+      : `<button class="btn" id="rdNext">开始${mode==='quiz'?'拼写单词':'选择词意'} ›</button>`}</div>
   </div>`;
-  const again=$('#rdAgain',body), back=$('#rdBack',body);
-  if(again) again.onclick=()=>{ resetReviewForRevisit(gid); renderReview(); toast('已重置本关复习，重新开始练习'); };
-  if(back) back.onclick=()=>{ S.studyMode='path'; S.activeGroup=-1; S.reviewIdx=0; S._rq=null; saveLocal(); renderWords(); };
   const btn=$('#rdNext',body)||$('#rdNext');
   if(btn) btn.onclick=()=>{
     if(allDone){
@@ -1468,8 +1441,6 @@ function renderReviewDone(body,mode,allDone,idx,gid){
       S.studyMode=(st==='reviewing'||st==='completed')?'review':'flash';
       S.reviewMode='quiz'; S.reviewIdx=0; S.reviewFlipped=false; S._rq=null;
       S.flashIdx=0; S.flipped=false;
-      /* 下一关若也已通关，重置其做题记录，保证复习可以反复进行 */
-      if(st==='completed') resetReviewForRevisit(groupId(S.level,next));
       saveLocal();
       toast('已进入第 '+(next+1)+' 关'+(S.studyMode==='review'?'复习阶段':'背词阶段'));
       renderWords();
@@ -1561,13 +1532,15 @@ function toggleLearn(id){
   }
   earnCoin(id);
   S.localXp+=5;
-  if(isNew) addDaily();   /* 记录当天学习词数（作文模板随时开放，不再据此解锁） */
+  const dc = isNew ? addDaily() : dailyCount();
+  const essayJust = dc===ESSAY_UNLOCK;
   const arenaJust = S.learned.size===UNLOCK_AT;
   const coinJust  = S.coinEarned===HERO_COST;
   saveLocal(); syncProgress(); renderWords(); renderTopStats();
-  if(arenaJust||coinJust){ renderNavOnly(); }
+  if(arenaJust||essayJust||coinJust){ renderNavOnly(); }
   if(checkinJust) toast('今日背满 50 词，已自动打卡');
   else if(arenaJust) toast('竞技场已解锁！点导航「竞技场」和好友开打');
+  else if(essayJust) toast('今日达标！作文模板已解锁');
   else if(coinJust) toast('攒够 40 单词币！去英雄池自选解锁一位英雄');
 }
 function renderNavOnly(){
@@ -2354,7 +2327,7 @@ async function renderRank(){
 const AI_STATE = {open:false, busy:false};
 
 function aiStateText(state){
-  return {completed:'已通关',reviewing:'已通关',learning:'背词中',locked:'未解锁'}[state]||state;
+  return {completed:'已通关',reviewing:'待复习',learning:'背词中',locked:'未解锁'}[state]||state;
 }
 /* 在当前页面的知识里检索，返回结构化答案 */
 function aiSearch(raw){
@@ -2369,8 +2342,8 @@ function aiSearch(raw){
       `本关背词 ${info.learned}/${info.total}，复习答对 ${info.passed}/${info.total}`,
       `累计掌握 ${S.learned.size} 词 · 难词本 ${S.favs.size} 词 · 单词币 ${coins()}`,
       `已打卡 ${S.checkinDays.size} 天 · 今天背了 ${dailyCount()} 词`,
-      info.state==='reviewing' ? '这一关 50 词已背完，随时可点开复习。'
-        : info.state==='completed' ? '这一关已通关，下一关已解锁，可随时点开重新复习。'
+      info.state==='reviewing' ? '这一关的词已经背完，去复习模块全部答对才能进入下一关。'
+        : info.state==='completed' ? '这一关已通关，下一关已经解锁。'
         : '背完这一关 50 个词，才会解锁复习关。'
     ]};
   }
